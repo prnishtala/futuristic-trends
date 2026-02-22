@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+feedparser
+google-generativeai
+jinja2
+python-dotenv
+httpx
+pytest
+pytest-asyncio

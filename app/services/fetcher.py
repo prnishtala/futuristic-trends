@@ -1,0 +1,32 @@
+import feedparser
+import httpx
+import asyncio
+from typing import List, Dict
+
+async def fetch_feed(client: httpx.AsyncClient, url: str) -> List[Dict]:
+    try:
+        response = await client.get(url, timeout=10.0)
+        response.raise_for_status()
+        feed = feedparser.parse(response.content)
+        
+        items = []
+        for entry in feed.entries[:5]: # Limit to top 5 per feed
+            items.append({
+                "title": entry.get("title", "No Title"),
+                "link": entry.get("link", "#"),
+                "summary": entry.get("summary", "") or entry.get("description", ""),
+                "source": feed.feed.get("title", url),
+                "published": entry.get("published", "")
+            })
+        return items
+    except Exception as e:
+        print(f"Error fetching {url}: {e}")
+        return []
+
+async def fetch_rss_feeds(urls: List[str]) -> List[Dict]:
+    async with httpx.AsyncClient(follow_redirects=True) as client:
+        tasks = [fetch_feed(client, url) for url in urls]
+        results = await asyncio.gather(*tasks)
+        
+    # Flatten the list of lists
+    return [item for sublist in results for item in sublist]

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Trends Analysis</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Futuristic Trends & Actionable Advice</h1>
+            <p>Analyzing the pulse of Tech & Finance from across the web.</p>
+        </div>
+
+        <div class="analysis-section">
+            {{ analysis | safe }}
+        </div>
+
+        <div class="articles-section">
+            <h2>Recent Headlines</h2>
+            <ul class="article-list">
+                {% for article in articles %}
+                <li class="article-item">
+                    <a href="{{ article.link }}" target="_blank" class="article-title">{{ article.title }}</a>
+                    <div class="article-meta">Source: {{ article.source }} | Published: {{ article.published }}</div>
+                    <p>{{ article.summary[:150] }}...</p>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>Powered by Google Gemini & Reddit/RSS Feeds</p>
+        </div>
+    </div>
+</body>
+</html>
