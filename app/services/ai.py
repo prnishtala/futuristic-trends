@@ -6,7 +6,7 @@ from typing import List, Dict
 genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
 
 # Define the model
-model = genai.GenerativeModel('gemini-pro')
+model = genai.GenerativeModel('gemini-1.5-flash')
 
 PROMPT_TEMPLATE = """
 You are a futuristic trend analyst. Below are recent headlines and summaries from tech and finance sources.
