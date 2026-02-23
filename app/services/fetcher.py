@@ -2,6 +2,7 @@ import feedparser
 import httpx
 import asyncio
 from typing import List, Dict
+from bs4 import BeautifulSoup
 
 async def fetch_feed(client: httpx.AsyncClient, url: str) -> List[Dict]:
     try:
@@ -11,10 +12,14 @@ async def fetch_feed(client: httpx.AsyncClient, url: str) -> List[Dict]:
         
         items = []
         for entry in feed.entries[:5]: # Limit to top 5 per feed
+            raw_summary = entry.get("summary", "") or entry.get("description", "")
+            soup = BeautifulSoup(raw_summary, "html.parser")
+            summary = soup.get_text()
+
             items.append({
                 "title": entry.get("title", "No Title"),
                 "link": entry.get("link", "#"),
-                "summary": entry.get("summary", "") or entry.get("description", ""),
+                "summary": summary,
                 "source": feed.feed.get("title", url),
                 "published": entry.get("published", "")
             })
@@ -24,7 +29,10 @@ async def fetch_feed(client: httpx.AsyncClient, url: str) -> List[Dict]:
         return []
 
 async def fetch_rss_feeds(urls: List[str]) -> List[Dict]:
-    async with httpx.AsyncClient(follow_redirects=True) as client:
+    headers = {
+        "User-Agent": "Mozilla/5.0 (compatible; FuturisticTrendsBot/1.0)"
+    }
+    async with httpx.AsyncClient(headers=headers, follow_redirects=True) as client:
         tasks = [fetch_feed(client, url) for url in urls]
         results = await asyncio.gather(*tasks)
         
